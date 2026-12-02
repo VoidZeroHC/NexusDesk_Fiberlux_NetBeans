@@ -1,0 +1,47 @@
+groups:
+  - name: nexusdesk_alerts
+    rules:
+      - alert: NexusDeskDown
+        expr: nexusdesk_up == 0 or up{job="nexusdesk"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "NexusDesk fuera de servicio"
+          description: "El endpoint /api/metrics o la base de datos no responde durante más de 1 minuto."
+
+      - alert: NexusDeskHighLatency
+        expr: nexusdesk_http_request_duration_ms_avg > 500
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latencia HTTP promedio elevada (> 500 ms)"
+          description: "El tiempo promedio de respuesta supera el umbral SLO establecido."
+
+      - alert: NexusDeskHttp5xxErrors
+        expr: increase(nexusdesk_http_responses_total{class="5xx"}[5m]) > 5
+        for: 2m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Incremento de errores internos HTTP 5xx"
+          description: "Se registraron más de 5 errores 5xx en los últimos 5 minutos."
+
+      - alert: NexusDeskSlaRiskHigh
+        expr: nexusdesk_tickets_sla_risk_total >= 3
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Múltiples tickets en riesgo o vencidos de SLA"
+          description: "Hay 3 o más tickets activos próximos a vencer o vencidos en SLA."
+
+      - alert: NexusDeskAuthBruteForceSpike
+        expr: increase(nexusdesk_auth_logins_total{result="failure"}[5m]) > 15
+        for: 1m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Posible intento de fuerza bruta en login"
+          description: "Más de 15 autenticaciones fallidas en los últimos 5 minutos."

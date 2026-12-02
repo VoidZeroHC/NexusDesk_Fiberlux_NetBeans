@@ -1,6 +1,142 @@
-/target/
-/build/
-/data/
-/logs/
+# ==============================================================================
+# Variables de entorno y credenciales privadas
+# ==============================================================================
+.env
+.env.*
+!.env.example
+!.env.template
+*.pem
+*.key
+*.crt
+*.p12
+*.jks
+
+# ==============================================================================
+# Carpetas de dependencias y entornos virtuales
+# ==============================================================================
+node_modules/
+.pnpm-store/
+.yarn/
+venv/
+.venv/
+env/
+ENV/
+virtualenv/
+.conda/
+vendor/
+
+# ==============================================================================
+# Archivos compilados, empaquetados y caché
+# ==============================================================================
+target/
+build/
+out/
+dist/
 *.class
+*.jar
+!.mvn/wrapper/maven-wrapper.jar
+*.war
+*.ear
+*.nar
+hs_err_pid*
+replay_pid*
+.mvn/timing.properties
+
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+.cache/
+.parcel-cache/
+.eslintcache
+coverage/
+.nyc_output/
+jacoco.exec
+
+# ==============================================================================
+# Datos locales, evidencias, archivos subidos, respaldos y logs
+# ==============================================================================
+data/
+uploads/
+attachments/
+attachments_backup/
+evidencias/
+backups/
+logs/
+*.log
+*.db
+*.sqlite
+*.sqlite3
+*.tmp
+*.temp
+*.bak
+
+# ==============================================================================
+# Herramientas de IA y asistentes (configuración, memoria e historial)
+# ==============================================================================
+.cursor/
+.cursorignore
+.cursorindexingignore
+.cursorrules
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.gemini/
+.windsurf/
+.windsurfrules
+.codeium/
+.copilot/
+.continue/
+.cody/
+.aider*
+.tabnine/
+.amazonq/
+.tabby/
+.opencode/
+.roo/
+.kilocode/
+.trae/
+.agent/
+.agents/
+
+# ==============================================================================
+# IDEs y editores de texto (NetBeans, IntelliJ, VS Code, Eclipse, etc.)
+# ==============================================================================
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+*.code-workspace
+nbproject/private/
+nbbuild/
+nbdist/
+.nb-gradle/
+nb-configuration.xml
+.eclipse/
+.settings/
+.classpath
+.project
+.metadata/
+.fleet/
+.zed/
+*.sublime-project
+*.sublime-workspace
+*.swp
+*.swo
+*~
+
+# ==============================================================================
+# Sistema operativo
+# ==============================================================================
 .DS_Store
+._*
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+plan.md
+module.md
+docs/

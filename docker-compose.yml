@@ -1,0 +1,101 @@
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: nexusdesk-mysql
+    restart: unless-stopped
+    environment:
+      MYSQL_DATABASE: tickets_db
+      MYSQL_USER: ${DB_USER:-app_fiberlux}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-Fiberlux2026!}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:-RootFiberlux2026!}
+      TZ: America/Lima
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+      - ./db/mysql_schema.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD:-RootFiberlux2026!}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  nexusdesk:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: nexusdesk-app
+    restart: unless-stopped
+    depends_on:
+      mysql:
+        condition: service_healthy
+    environment:
+      PORT: 8090
+      SERVER_HOST: 0.0.0.0
+      NEXUSDESK_NO_BROWSER: "true"
+      NEXUSDESK_DATA: /app/data
+      UPLOAD_DIR: /app/data/attachments
+      BACKUP_UPLOAD_DIR: /app/data/attachments_backup
+      NEXUSDESK_LOG_DIR: /app/logs
+      NEXUSDESK_LOG_LEVEL: INFO
+      MAINTENANCE_INTERVAL_SEC: 300
+      DB_URL: jdbc:mysql://mysql:3306/tickets_db?useUnicode=true&characterEncoding=UTF-8&allowPublicKeyRetrieval=true&useSSL=false
+      DB_USER: ${DB_USER:-app_fiberlux}
+      DB_PASSWORD: ${DB_PASSWORD:-Fiberlux2026!}
+    ports:
+      - "8090:8090"
+    volumes:
+      - ./data:/app/data
+      - ./logs:/app/logs
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: nexusdesk-nginx
+    restart: unless-stopped
+    depends_on:
+      nexusdesk:
+        condition: service_healthy
+    ports:
+      - "80:80"
+    volumes:
+      - ./ops/nginx/nexusdesk.conf:/etc/nginx/conf.d/default.conf:ro
+
+  prometheus:
+    image: prom/prometheus:v3.2.1
+    container_name: nexusdesk-prometheus
+    restart: unless-stopped
+    depends_on:
+      - nexusdesk
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./ops/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./ops/monitoring/alerts.yml:/etc/prometheus/alerts.yml:ro
+      - prometheus_data:/prometheus
+
+  grafana:
+    image: grafana/grafana:11.5.2
+    container_name: nexusdesk-grafana
+    restart: unless-stopped
+    depends_on:
+      - prometheus
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-Fiberlux2026!}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./ops/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./ops/monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+      - grafana_data:/var/lib/grafana
+
+volumes:
+  mysql_data:
+  prometheus_data:
+  grafana_data:

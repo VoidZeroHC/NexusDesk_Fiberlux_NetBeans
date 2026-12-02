@@ -1,0 +1,95 @@
+{
+  "id": null,
+  "uid": "nexusdesk-noc-obs",
+  "title": "NexusDesk Fiberlux — Salud, Rendimiento y SLA",
+  "tags": ["nexusdesk", "fiberlux", "java", "sla"],
+  "timezone": "America/Lima",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "15s",
+  "panels": [
+    {
+      "id": 1,
+      "type": "stat",
+      "title": "Estado del Servicio",
+      "gridPos": {"x": 0, "y": 0, "w": 4, "h": 4},
+      "targets": [{"expr": "nexusdesk_up", "refId": "A"}],
+      "fieldConfig": {
+        "defaults": {
+          "mappings": [
+            {"type": "value", "options": {"1": {"text": "UP", "color": "green"}, "0": {"text": "DOWN", "color": "red"}}}
+          ]
+        }
+      }
+    },
+    {
+      "id": 2,
+      "type": "stat",
+      "title": "Tickets en Riesgo / Vencidos SLA",
+      "gridPos": {"x": 4, "y": 0, "w": 5, "h": 4},
+      "targets": [{"expr": "nexusdesk_tickets_sla_risk_total", "refId": "A"}],
+      "fieldConfig": {"defaults": {"color": {"mode": "thresholds"}, "thresholds": {"steps": [{"color": "green", "value": null}, {"color": "orange", "value": 1}, {"color": "red", "value": 3}]}}}
+    },
+    {
+      "id": 3,
+      "type": "stat",
+      "title": "Latencia Promedio HTTP (ms)",
+      "gridPos": {"x": 9, "y": 0, "w": 5, "h": 4},
+      "targets": [{"expr": "nexusdesk_http_request_duration_ms_avg", "refId": "A"}],
+      "fieldConfig": {"defaults": {"unit": "ms"}}
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "Sesiones Activas",
+      "gridPos": {"x": 14, "y": 0, "w": 5, "h": 4},
+      "targets": [{"expr": "nexusdesk_auth_active_sessions", "refId": "A"}]
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "Escalamientos Automáticos SLA",
+      "gridPos": {"x": 19, "y": 0, "w": 5, "h": 4},
+      "targets": [{"expr": "nexusdesk_sla_auto_escalations_total", "refId": "A"}]
+    },
+    {
+      "id": 6,
+      "type": "timeseries",
+      "title": "Memoria Heap JVM (Bytes)",
+      "gridPos": {"x": 0, "y": 4, "w": 12, "h": 7},
+      "targets": [
+        {"expr": "nexusdesk_jvm_heap_used_bytes", "legendFormat": "Heap Usado", "refId": "A"},
+        {"expr": "nexusdesk_jvm_heap_max_bytes", "legendFormat": "Heap Máximo", "refId": "B"}
+      ],
+      "fieldConfig": {"defaults": {"unit": "bytes"}}
+    },
+    {
+      "id": 7,
+      "type": "timeseries",
+      "title": "Respuestas HTTP por Clase de Estado",
+      "gridPos": {"x": 12, "y": 4, "w": 12, "h": 7},
+      "targets": [
+        {"expr": "nexusdesk_http_responses_total{class=\"2xx\"}", "legendFormat": "2xx OK", "refId": "A"},
+        {"expr": "nexusdesk_http_responses_total{class=\"4xx\"}", "legendFormat": "4xx Cliente", "refId": "B"},
+        {"expr": "nexusdesk_http_responses_total{class=\"5xx\"}", "legendFormat": "5xx Servidor", "refId": "C"}
+      ]
+    },
+    {
+      "id": 8,
+      "type": "barchart",
+      "title": "Tickets por Estado",
+      "gridPos": {"x": 0, "y": 11, "w": 12, "h": 7},
+      "targets": [{"expr": "nexusdesk_tickets_by_state", "legendFormat": "{{estado}}", "refId": "A"}]
+    },
+    {
+      "id": 9,
+      "type": "timeseries",
+      "title": "Autenticación (Exitosos vs Fallidos)",
+      "gridPos": {"x": 12, "y": 11, "w": 12, "h": 7},
+      "targets": [
+        {"expr": "nexusdesk_auth_logins_total{result=\"success\"}", "legendFormat": "Exitosos", "refId": "A"},
+        {"expr": "nexusdesk_auth_logins_total{result=\"failure\"}", "legendFormat": "Fallidos", "refId": "B"}
+      ]
+    }
+  ]
+}

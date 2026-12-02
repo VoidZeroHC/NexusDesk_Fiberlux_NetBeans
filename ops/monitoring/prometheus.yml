@@ -1,0 +1,15 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  - /etc/prometheus/alerts.yml
+
+scrape_configs:
+  - job_name: "nexusdesk"
+    metrics_path: /api/metrics
+    static_configs:
+      - targets: ["nexusdesk:8090"]
+        labels:
+          service: "nexusdesk-noc"
+          env: "prod"

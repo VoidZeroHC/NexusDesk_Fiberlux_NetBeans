@@ -1,0 +1,7 @@
+.git
+.idea
+target
+backups
+logs
+evidencias
+*.iml
